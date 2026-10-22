@@ -7,7 +7,7 @@ Ez a repository verziózott, újraépíthető PHP image-eket készít a hivatalo
 ## Főbb jellemzők
 
 - Apache-alapú PHP image
-- Több PHP minor verzió támogatása: `8.3`, `8.4`, `8.5`
+- Több PHP minor verzió támogatása: `8.2`, `8.3`, `8.4`, `8.5`
 - AMD64 és ARM64 támogatás
 - Verzióra pinelt, reprodukálható extension telepítés
 - Composer a hivatalos Composer image-ből másolva
@@ -38,7 +38,8 @@ Ez a repository verziózott, újraépíthető PHP image-eket készít a hivatalo
 
 ## Xdebug változat
 
-Az Xdebug image alapértelmezett beállításai:
+Az Xdebug image a frissen buildelt saját Apache-image pontos digestjére épül,
+a közös kiterjesztések újrafordítása nélkül. Alapértelmezett beállításai:
 
 - `xdebug.mode=develop,debug`
 - `xdebug.start_with_request=yes`
@@ -47,6 +48,8 @@ Az Xdebug image alapértelmezett beállításai:
 
 ## Példa tagek
 
+- `dimenziokft/php:8.2-apache`
+- `dimenziokft/php:8.2-xdebug`
 - `dimenziokft/php:8.3-apache`
 - `dimenziokft/php:8.3-xdebug`
 - `dimenziokft/php:8.5-apache`

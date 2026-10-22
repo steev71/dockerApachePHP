@@ -1,0 +1,2 @@
+RewriteEngine On
+RewriteRule ^rewrite-check$ index.php?rewrite=1 [L,QSA]

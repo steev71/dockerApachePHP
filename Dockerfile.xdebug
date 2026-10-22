@@ -1,0 +1,30 @@
+# apache-base is a required, digest-pinned build context supplied by make.sh.
+FROM apache-base
+
+ARG PHP_VERSION
+ARG DEBIAN_FRONTEND=noninteractive
+ARG XDEBUG_VERSION=3.5.1
+ARG XDEBUG_CLIENT_HOST=host.docker.internal
+ARG XDEBUG_MODE=develop,debug
+
+RUN set -eux; \
+  php -r 'if ((PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION) !== $argv[1]) { fwrite(STDERR, "Apache base PHP branch mismatch\n"); exit(1); }' "$PHP_VERSION"; \
+  savedAptMark="$(apt-mark showmanual)"; \
+  apt-get update; \
+  apt-get install -y --no-install-recommends $PHPIZE_DEPS; \
+  pecl install "xdebug-${XDEBUG_VERSION}"; \
+  docker-php-ext-enable xdebug; \
+  { \
+    echo "xdebug.mode=${XDEBUG_MODE}"; \
+    echo 'xdebug.idekey=docker'; \
+    echo 'xdebug.start_with_request=yes'; \
+    echo 'xdebug.log=/dev/stdout'; \
+    echo 'xdebug.log_level=0'; \
+    echo 'xdebug.client_port=9003'; \
+    echo "xdebug.client_host=${XDEBUG_CLIENT_HOST}"; \
+  } > /usr/local/etc/php/conf.d/99-xdebug.ini; \
+  apt-mark auto '.*' > /dev/null; \
+  apt-mark manual $savedAptMark; \
+  apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
+  rm -rf /tmp/pear ~/.pearrc /var/lib/apt/lists/*; \
+  php -d xdebug.mode=off -r 'if (!extension_loaded("xdebug")) { exit(1); }'

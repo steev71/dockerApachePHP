@@ -1,0 +1,5 @@
+# Example /etc/cron.d/php-base-images (install explicitly on the Linux server).
+# Daily at 06:00 in the server's timezone. Adjust schedule and project path.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 6 * * * root /data/docker-apps/container-builder/php/watch-base-images.sh --build >> /var/log/php-image-watch.log 2>&1

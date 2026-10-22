@@ -1,17 +1,31 @@
 ARG PHP_VERSION=8.3
+ARG PHP_BASE_IMAGE=php:${PHP_VERSION}-apache
 
-FROM php:${PHP_VERSION}-apache
+FROM ${PHP_BASE_IMAGE}
 
 ARG PHP_VERSION=8.3
+
+# CVE-2026-109618 / CVE-2026-109619: validate the actual runtime on every platform.
+RUN php -r ' \
+  $version = PHP_VERSION; \
+  $minimumVersions = ["8.2" => "8.2.35", "8.3" => "8.3.36", "8.4" => "8.4.27", "8.5" => "8.5.12"]; \
+  $branch = implode(".", array_slice(explode(".", $version), 0, 2)); \
+  $minimum = $minimumVersions[$branch] ?? null; \
+  if ($minimum === null) { \
+    fwrite(STDERR, "Unsupported PHP branch: " . $version . ". Define its patched minimum before building.\n"); \
+    exit(1); \
+  } \
+  if (!preg_match("/^\d+\.\d+\.\d+$/D", $version) || version_compare($version, $minimum, "<")) { \
+    fwrite(STDERR, "Unsafe PHP version: " . $version . "; stable PHP >= " . $minimum . " required.\n"); \
+    exit(1); \
+  } \
+  echo "PHP security version check passed: ", $version, " (minimum ", $minimum, ")\n"; \
+'
 
 ARG APCU_VERSION=5.1.24
 ARG DEBIAN_FRONTEND=noninteractive
 ARG IMAGICK_VERSION=3.8.1
 ARG REDIS_VERSION=6.3.0
-ARG WITH_XDEBUG=false
-ARG XDEBUG_CLIENT_HOST=host.docker.internal
-ARG XDEBUG_MODE=develop,debug
-ARG XDEBUG_VERSION=3.5.1
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
@@ -73,20 +87,6 @@ RUN set -eux; \
   echo '==> Install PECL: redis'; \
   pecl install "redis-${REDIS_VERSION}"; \
   docker-php-ext-enable redis; \
-  echo '==> Install optional Xdebug'; \
-  if [ "$WITH_XDEBUG" = "true" ]; then \
-    pecl install "xdebug-${XDEBUG_VERSION}"; \
-    docker-php-ext-enable xdebug; \
-    { \
-      echo "xdebug.mode=${XDEBUG_MODE}"; \
-      echo "xdebug.idekey=docker"; \
-      echo "xdebug.start_with_request=yes"; \
-      echo "xdebug.log=/dev/stdout"; \
-      echo "xdebug.log_level=0"; \
-      echo "xdebug.client_port=9003"; \
-      echo "xdebug.client_host=${XDEBUG_CLIENT_HOST}"; \
-    } > /usr/local/etc/php/conf.d/99-xdebug.ini; \
-  fi; \
   echo '==> Remove build dependencies'; \
   runDeps="$( \
     find /usr/local/lib/php/extensions/ -type f -name '*.so' -exec ldd '{}' ';' \

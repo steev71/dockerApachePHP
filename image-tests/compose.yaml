@@ -1,0 +1,43 @@
+services:
+  web:
+    image: ${TEST_IMAGE:?TEST_IMAGE is required}
+    platform: ${TEST_PLATFORM:?TEST_PLATFORM is required}
+    pull_policy: never
+    restart: "no"
+    read_only: true
+    environment:
+      PHP_TEST_VERSION: ${TEST_VERSION:?TEST_VERSION is required}
+      PHP_TEST_VARIANT: ${TEST_VARIANT:?TEST_VARIANT is required}
+      PHP_TEST_PLATFORM: ${TEST_PLATFORM}
+      # Enable coverage without opening a debugger connection. The original
+      # xdebug.mode INI value is still checked by the probes.
+      XDEBUG_MODE: develop,coverage
+      APACHE_RUN_DIR: /tmp/apache-run
+      APACHE_LOCK_DIR: /tmp/apache-lock
+      APACHE_PID_FILE: /tmp/apache-run/apache2.pid
+    volumes:
+      - type: bind
+        source: ${TEST_FIXTURES:?TEST_FIXTURES is required}
+        target: /image-tests
+        read_only: true
+      - type: bind
+        source: ${TEST_FIXTURES}/public
+        target: /var/www/html/public
+        read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -d
+        - opcache.enable_cli=0
+        - -r
+        - "exit(@file_get_contents('http://127.0.0.1/health.php') === 'php-image-test-ready' ? 0 : 1);"
+      interval: 2s
+      timeout: 5s
+      retries: 20
+      start_period: 2s
+networks:
+  default:
+    internal: true

@@ -7,7 +7,7 @@ This repository provides reproducible, versioned PHP images built on top of the 
 ## Highlights
 
 - Apache-based PHP image
-- Multi-version build flow for PHP `8.3`, `8.4`, and `8.5`
+- Multi-version build flow for PHP `8.2`, `8.3`, `8.4`, and `8.5`
 - AMD64 and ARM64 support
 - Reproducible extension installation with pinned versions
 - Composer copied from the official Composer image
@@ -38,7 +38,8 @@ This repository provides reproducible, versioned PHP images built on top of the 
 
 ## Xdebug variant
 
-The Xdebug image variant includes these defaults:
+The Xdebug image extends the freshly built Apache image pinned to its exact
+digest, without recompiling common extensions. It includes these defaults:
 
 - `xdebug.mode=develop,debug`
 - `xdebug.start_with_request=yes`
@@ -47,6 +48,8 @@ The Xdebug image variant includes these defaults:
 
 ## Example tags
 
+- `dimenziokft/php:8.2-apache`
+- `dimenziokft/php:8.2-xdebug`
 - `dimenziokft/php:8.3-apache`
 - `dimenziokft/php:8.3-xdebug`
 - `dimenziokft/php:8.5-apache`
